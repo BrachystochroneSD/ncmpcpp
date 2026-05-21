@@ -21,6 +21,8 @@
 #include "bindings.h"
 #include "global.h"
 #include "macro_utilities.h"
+#include "settings.h"
+#include "screens/browser.h"
 #include "curses/window.h"
 #include "utility/string.h"
 #include "utility/wide_string.h"
@@ -115,9 +117,19 @@ void runExternalConsoleCommand(const std::string &cmd)
 
 void runExternalCommand(const std::string &cmd, bool block)
 {
+	if (myBrowser)
+	{
+		std::string bdir = myBrowser->currentDirectory();
+		if (!myBrowser->isLocal())
+			bdir = Config.mpd_music_dir + bdir;
+		setenv("NCMPCPP_BROWSER_DIR", bdir.c_str(), 1);
+	}
+
 	if (block)
 		std::system(cmd.c_str());
 	else
 		// If we don't block, disregard any output.
 		std::system(("nohup " + cmd + " >/dev/null 2>&1 &").c_str());
+
+	unsetenv("NCMPCPP_BROWSER_DIR");
 }
